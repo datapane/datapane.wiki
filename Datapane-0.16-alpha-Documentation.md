@@ -6,7 +6,7 @@ This documentation is primarily intended for early adopters and launch partners,
 
 Datapane 0.16 provides the ability to build and serve full-stack data apps which include backend code.
 
-- Ability to add Python functions to your apps using `dp.Function`. Functions take parameters from end-users, and return Datapane blocks (e.g. `dp.Plot`, `dp.Group`). 
+- Ability to add Python functions to your apps using `dp.Function`. Functions take parameters from end-users, and return Datapane blocks (e.g. `dp.Plot`, `dp.Group`).
 - Ability to serve an app locally, or deploy it to third-party hosts such as GitHub Codespaces, Fly.io, and Render.
 - The ability to save reports has been retained, but moved to a separate method
 
@@ -22,7 +22,7 @@ This release also includes large changes to the Datapane API. Although these fea
 
 ## API
 
-In previous releases of Datapane, you created a `Report` or `App`, whereas with Datapane 0.16, you create a `View`. 
+In previous releases of Datapane, you created a `Report` or `App`, whereas with Datapane 0.16, you create a `View`.
 
 A `View` is a list of Datapane blocks, and can be exported as a standalone report or served as a web app. You can think of a `View` like a regular webpage, which can either be saved as a standalone HTML file, served as a static site with no backend code (i.e. on GitHub pages), or served from a web server which includes backend logic through forms/API calls.
 
@@ -45,26 +45,26 @@ As it does not yet contain any backend logic, you can export it to a standalone 
 dp.save_report(v, path="report.html")
 ```
 
-### Adding backend functions 
+### Adding backend functions
 With 0.16, Datapane introduces is the ability to add backend code to your views in order to build apps. This is enabled by a new block type, `dp.Function`, which appears in your app as a form like this one:
 
 <img src='https://user-images.githubusercontent.com/3541695/216985720-034fc59b-a30c-4078-b3cd-ff93058fac54.png' width="50%"></img>
 
 When creating your app, you typically provide `dp.Function` with three parameters:
 
-- The input controls you would like in the form (e.g. a dropdown, a text input, a slider). 
+- The input controls you would like in the form (e.g. a dropdown, a text input, a slider).
 - A Python function which is run when the user submits the form. This function takes the form's controls as parameters and must return a compatible object which can be inserted into the report. This is either a Datapane block (such as `dp.Group`), or an object which datapane knows how to display, such as a pandas DataFrame or a plot.
 - The "target" where you would like to insert the results of your function. When your function returns a block, Datapane will place it in your view. This target tells Datapane where to place this object.
 
 ### Hello world
 
-In the following example, we have a view with a `Function` block in. This Function block exposes a single control -- a text box -- to the user, and calls the Python function `f` when the user submits the form. 
+In the following example, we have a view with a `Function` block in. This Function block exposes a single control -- a text box -- to the user, and calls the Python function `f` when the user submits the form.
 
 The value of this textbox is passed into this function in the `params` dictionary. As we have given the TextBox control the name `first_name`, the value of the user's text will be available in `params['first_name']`. This function returns a text block with the value of the `first_name` parameter.
 
 Our target parameter then specifies that we want this text to _replace_ the block in the view which has the `name` of "xyz".
 
-```python 
+```python
 def f(params):
     first_name = params["first_name"]
     return dp.Text(f"Hello, {first_name}!")
@@ -78,7 +78,7 @@ v = dp.View(
 
 dp.serve(v)
 ```
-Because our view has a function it, we have to serve it using `dp.serve`, as opposed to exporting it as a report. When we run this, Datapane sets up a local server and returns us the URL. Note that in the following example, we are serving this directly from a Jupyter Notebook. 
+Because our view has a function it, we have to serve it using `dp.serve`, as opposed to exporting it as a report. When we run this, Datapane sets up a local server and returns us the URL. Note that in the following example, we are serving this directly from a Jupyter Notebook.
 
 <img width="846" alt="image" src="https://user-images.githubusercontent.com/3541695/216987069-5dd9d0b0-95b5-4bfc-a663-a85d36f33ee8.png">
 <img width="937" alt="image" src="https://user-images.githubusercontent.com/3541695/216991172-e8a31874-f714-484f-ab74-45ad672d13a4.png">
@@ -88,3 +88,37 @@ Because our view has a function it, we have to serve it using `dp.serve`, as opp
 
 ...
 
+
+## self-hosting Apps
+
+It's possible to to host Apps yourself!
+
+### Fly.io
+
+[Fly.io](https://fly.io/) provides a simple way to build and deploy your projects.
+
+To get started, you'll need:
+- [A Fly account](https://fly.io/app/sign-up)
+- [flyctl installed](https://fly.io/docs/hands-on/install-flyctl/)
+- one of:
+  - a `requirements.txt` for `pip` dependencies
+  - an `environment.yml` for `conda` dependencies
+- your code in a python file
+  - If you have a notebook, you can run `jupyter notebook --to python <my_notebook>.ipynb`
+
+Once done, you can deploy your app with the following commands:
+
+```bash
+flyctl launch --no-deploy
+# Update the config to use the full builder
+sed -i 's|paketobuildpacks/builder:base|paketobuildpacks/builder:full|' fly.toml
+# Update the Procfile to reference your python file
+echo 'web: python <my_python_file>.py' > Procfile
+# Deploy your app
+flyctl deploy --remote-only -c fly.toml
+```
+
+This should:
+- generate a `fly.toml` file
+- push and build your app on their servers
+- provide you with a URL to access your App
