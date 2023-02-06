@@ -122,3 +122,28 @@ This should:
 - generate a `fly.toml` file
 - push and build your app on their servers
 - provide you with a URL to access your App
+
+
+### Render
+
+[Render](https://render.com/) provides a simple way to build and deploy your projects from a git repository.
+
+To get started, you'll need:
+- [A Render account](https://render.com/)
+- Your source code in a git repository
+- a `requirements.txt` for `pip` dependencies
+
+Once done, you can setup a deployment from the [dashboard](https://dashboard.render.com/select-repo?type=web):
+- Create a new Web Service
+- Select your repository
+- Name your service
+- If you are deploying a notebook, update the `Build Command` to include:
+  - `pip install -r requirements.txt && jupyter nbconvert --to python <name>.ipynb`
+- set the `Start Command` to `python <name>.py`
+- in `Advanced` (at the end of the page):
+  - Add Environment Variable:
+    - `PYTHON_VERSION` set to `3.x.y`, ie `3.10.9`
+- click `Create` (at the end of the page)
+
+This will start building your App, then deploy it.
+Once complete, you'll be able to find the URL in the Dashboard.
