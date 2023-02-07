@@ -1,6 +1,6 @@
 # 👋 Welcome the alpha build of Datapane 0.16!
 
-This documentation is primarily intended for early adopters and launch partners, but if you would like to get started, come and say hi on [Discord](https://chat.datapane.com) or the [forums](https://forum.datapane.com), and follow the instructions below. This will eventually be merged into the documentation at https://docs.datapane.com.
+Come and say hi on [Discord](https://chat.datapane.com) or the [forums](https://forum.datapane.com), and follow the instructions below. This will eventually be merged into the documentation at https://docs.datapane.com.
 
 ## Features & Changelog
 
@@ -76,6 +76,8 @@ The value of this textbox is passed into this function in the `params` dictionar
 Our target parameter then specifies that we want this text to _replace_ the block in the view which has the `name` of "xyz".
 
 ```python
+import datapane as dp
+
 def f(params):
     first_name = params["first_name"]
     return dp.Text(f"Hello, {first_name}!")
@@ -117,7 +119,10 @@ view = dp.View(
         dp.Group(
             dp.Function(
                 make_plot,
-                controls=dp.Controls(dp.Choice(options=list(df.columns), name='x'), dp.Choice(options=list(df.columns), name='y')),
+                controls=dp.Controls(
+                  dp.Choice(options=list(df.columns), name='x'), 
+                  dp.Choice(options=list(df.columns), name='y')
+                 ),
                 target="replace_me"
             ),
             dp.Text("This will be replaced", name='replace_me'),
@@ -146,23 +151,6 @@ If we run our app, we can see we've created an extremely rudimentary exploratory
 <img width="1062" alt="image" src="https://user-images.githubusercontent.com/3541695/217344000-793ab6e5-e834-48bf-85c5-3d559a550653.png">
 
 ## API Reference
-
-### Controls
-
-```python
-controls = dp.Controls(
-    dp.TextBox("name", "Enter your name", default="Joe Bloggs"),
-    dp.Switch("pythonista", "Python or Ruby?"),
-    dp.Range("age", default=20, min=1, max=120, step=1),
-    dp.Choice("choice", default="hello", options=["hello", "world"]),
-    dp.MultiChoice("multichoice", default=["a"], options=["a", "b", "c", "d"]),
-    dp.Tags("tags", label="Add multiple entries", default=["a"]),
-    dp.Date("date", label="Which date?", default=datetime.date.today()),
-    dp.Time("time", label="Which time?"),
-    dp.DateTime("datetime", label="Which date and time?", default=datetime.datetime.now()),
-    dp.File("file", label="Upload a File")
-)
-```
 
 ### Python functions
 
@@ -211,13 +199,32 @@ def __init__(
 * `schedule` - submit the controls on a automatic timer schedule (the `timer` parameter is used to set the refresh period in seconds)
 `cache` - a hint provided by the developer that the output can be cached (this is a hint that may be disabled depending on certain heuristics, however already results in at least a 3x speedup on trivial functions)
 
-# Hosting 
+### Controls
 
-It's possible to to host Apps yourself!
+You can expose the following controls to your users using `dp.Function`.
+
+```python
+controls = dp.Controls(
+    dp.TextBox("name", "Enter your name", default="Joe Bloggs"),
+    dp.Switch("pythonista", "Python or Ruby?"),
+    dp.Range("age", default=20, min=1, max=120, step=1),
+    dp.Choice("choice", default="hello", options=["hello", "world"]),
+    dp.MultiChoice("multichoice", default=["a"], options=["a", "b", "c", "d"]),
+    dp.Tags("tags", label="Add multiple entries", default=["a"]),
+    dp.Date("date", label="Which date?", default=datetime.date.today()),
+    dp.Time("time", label="Which time?"),
+    dp.DateTime("datetime", label="Which date and time?", default=datetime.datetime.now()),
+    dp.File("file", label="Upload a File")
+)
+```
+
+## Hosting 
+
+Datapane makes it easy to host apps yourself.
 
 ### Fly.io
 
-[Fly.io](https://fly.io/) provides a simple way to build and deploy your projects.
+[Fly.io](https://fly.io/) provides a simple way to build and deploy your app.
 
 To get started, you'll need:
 - [A Fly account](https://fly.io/app/sign-up)
