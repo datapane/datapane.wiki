@@ -1,4 +1,4 @@
-👋 Welcome to the documentation for the alpha build of Datapane 0.16!
+# 👋 Welcome the alpha build of Datapane 0.16!
 
 This documentation is primarily intended for early adopters and launch partners, but if you would like to get started, come and say hi on [Discord](https://chat.datapane.com) or the [forums](https://forum.datapane.com), and follow the instructions below. This will eventually be merged into the documentation at https://docs.datapane.com.
 
@@ -25,7 +25,9 @@ Want to try the new features but don't have time to get up and running locally? 
 
 This release also includes large changes to the Datapane API. Although these features have been merged to master, this release is not yet compatible with Datapane Cloud. **This means that you will not be able to host static reports or apps on Datapane Cloud using this build**.
 
-## API
+## Concepts
+
+### Creating a `View`
 
 In previous releases of Datapane, you created a `Report` or `App`, whereas, with Datapane 0.16, you create a `View`.
 
@@ -63,6 +65,9 @@ When creating your app, you typically provide `dp.Function` with three parameter
 - A Python function which is run when the user submits the form. This function takes the form's controls as parameters and must return a compatible object which can be inserted into the report. This is either a Datapane block (such as `dp.Group`), or an object which Datapane knows how to display, such as a pandas DataFrame or a plot.
 - The "target" where you would like to insert the results of your function. When your function returns a block, Datapane will place it in your view. This target tells Datapane where to place this object.
 
+
+## Examples
+
 ### Hello world
 
 In the following example, we have a view with a `Function` block in. This Function block exposes a single control -- a text box -- to the user, and calls the Python function `f` when the user submits the form.
@@ -90,10 +95,59 @@ Because our view has a Function it, we have to serve it using `dp.serve`, as opp
 <img width="846" alt="image" src="https://user-images.githubusercontent.com/3541695/216987069-5dd9d0b0-95b5-4bfc-a663-a85d36f33ee8.png">
 <img width="937" alt="image" src="https://user-images.githubusercontent.com/3541695/216991172-e8a31874-f714-484f-ab74-45ad672d13a4.png">
 
+## An interactive plotting app
 
-## State
+Let's take a slightly more useful application. 
 
-...
+```python
+import altair as alt
+from vega_datasets import data
+import datapane as dp
+import pandas as pd
+import seaborn as sns
+cm = sns.light_palette("green", as_cmap=True)
+
+df = pd.DataFrame(data.iris())
+
+def make_plot(params):
+    return [alt.Chart(df).mark_point().encode(x=params['x'], y=params['y'], color='species'), df]
+    
+view = dp.View(
+    dp.Select(
+        dp.Group(
+            dp.Function(
+                make_plot,
+                controls=dp.Controls(dp.Choice(options=list(df.columns), name='x'), dp.Choice(options=list(df.columns), name='y')),
+                target="replace_me"
+            ),
+            dp.Text("This will be replaced", name='replace_me'),
+            label="Interactive function",
+        ),
+        dp.Group(
+            "# Dataset information",
+            df.describe(),
+            dp.Table(df.style.background_gradient(cmap=cm)),
+            label='Dataset information'
+        )
+    )
+)
+
+dp.serve(view)
+```
+
+If we take a look at what is going on here:
+- We have a single function, `make_plot`. This takes some a `params` dictionary with `x` and `y` axes to plot, and returns a plot and a pandas DataFrame in a list.
+- We have a `View`, where we are creating two pages using the `dp.Select` block. The second page ("Dataset information") has some static tables which are creating when first run our app. These will not be recomputed when users load the app or run the function.
+- Inside the first page, we have a `dp.Function` which exposes two multi-selects. These allow the user to choose the column for the `x` axis and the column for the `y` axis of the plot. When the `dp.Function` block is submitted by the viewer of the app, it will call `make_plot`, and insert the result below.
+
+If we run our app, we can see we've created an extremely rudimentary exploratory data analysis tool!
+
+<img width="1062" alt="image" src="https://user-images.githubusercontent.com/3541695/217344000-793ab6e5-e834-48bf-85c5-3d559a550653.png">
+
+
+
+## State and Sessions
+
 
 
 ## Self-hosting Apps
