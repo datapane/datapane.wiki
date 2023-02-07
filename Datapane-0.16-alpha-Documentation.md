@@ -1,6 +1,6 @@
 👋 Welcome to the documentation for the alpha build of Datapane 0.16!
 
-This documentation is primarily intended for early adopters and launch partners, but if you would like to get started, come and say hi on [Discord](https://chat.datapane.com) or the [forums](https://forum.datapane.com), and follow the instructions below. This will eventually be merged into the documentation at https://docs.datapane.com
+This documentation is primarily intended for early adopters and launch partners, but if you would like to get started, come and say hi on [Discord](https://chat.datapane.com) or the [forums](https://forum.datapane.com), and follow the instructions below. This will eventually be merged into the documentation at https://docs.datapane.com.
 
 ## Features & Changelog
 
