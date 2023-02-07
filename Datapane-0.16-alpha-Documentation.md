@@ -65,14 +65,13 @@ When creating your app, you typically provide `dp.Function` with three parameter
 - A Python function which is run when the user submits the form. This function takes the form's controls as parameters and must return a compatible object which can be inserted into the report. This is either a Datapane block (such as `dp.Group`), or an object which Datapane knows how to display, such as a pandas DataFrame or a plot.
 - The "target" where you would like to insert the results of your function. When your function returns a block, Datapane will place it in your view. This target tells Datapane where to place this object.
 
-
-## Examples
+## Examples
 
 ### Hello world
 
-In the following example, we have a view with a `Function` block in. This Function block exposes a single control -- a text box -- to the user, and calls the Python function `f` when the user submits the form.
+In the following example, we have a view with a `Function` block which exposes a form with a single control (a text box) to the app's viewer, and calls the Python function `f` when the viewer submits the form.
 
-The value of this textbox is passed into this function in the `params` dictionary. As we have given the TextBox control the name `first_name`, the value of the user's text will be available in `params['first_name']`. This function returns a text block with the value of the `first_name` parameter.
+The value of this textbox is passed into this function in the `params` dictionary. As we have given the `dp.TextBox` control the name `first_name`, the value of the user's text will be available in `params['first_name']`. This function returns a text block with the value of the `first_name` parameter.
 
 Our target parameter then specifies that we want this text to _replace_ the block in the view which has the `name` of "xyz".
 
@@ -90,7 +89,8 @@ v = dp.View(
 
 dp.serve(v)
 ```
-Because our view has a Function it, we have to serve it using `dp.serve`, as opposed to exporting it as a report. When we run this, Datapane sets up a local server and returns us the URL. Note that in the following example, we are serving this directly from a Jupyter Notebook.
+
+Because our view has a `dp.Function` block, we serve it using `dp.serve`, as opposed to exporting it as a report. When we run this, Datapane sets up a local server and returns us the URL. Note that in the following example, we are serving this directly from a Jupyter Notebook.
 
 <img width="846" alt="image" src="https://user-images.githubusercontent.com/3541695/216987069-5dd9d0b0-95b5-4bfc-a663-a85d36f33ee8.png">
 <img width="937" alt="image" src="https://user-images.githubusercontent.com/3541695/216991172-e8a31874-f714-484f-ab74-45ad672d13a4.png">
@@ -136,7 +136,8 @@ dp.serve(view)
 ```
 
 If we take a look at what is going on here:
-- We have a single function, `make_plot`. This takes some a `params` dictionary with `x` and `y` axes to plot, and returns a plot and a pandas DataFrame in a list.
+
+- We have a single Python function, `make_plot`. This takes some a `params` dictionary with `x` and `y` axes to plot, and returns a plot and a pandas DataFrame in a list.
 - We have a `View`, where we are creating two pages using the `dp.Select` block. The second page ("Dataset information") has some static tables which are creating when first run our app. These will not be recomputed when users load the app or run the function.
 - Inside the first page, we have a `dp.Function` which exposes two multi-selects. These allow the user to choose the column for the `x` axis and the column for the `y` axis of the plot. When the `dp.Function` block is submitted by the viewer of the app, it will call `make_plot`, and insert the result below.
 
@@ -144,13 +145,73 @@ If we run our app, we can see we've created an extremely rudimentary exploratory
 
 <img width="1062" alt="image" src="https://user-images.githubusercontent.com/3541695/217344000-793ab6e5-e834-48bf-85c5-3d559a550653.png">
 
+## API Reference
 
+### Controls
 
-## State and Sessions
+```python
+controls = dp.Controls(
+    dp.TextBox("name", "Enter your name", default="Joe Bloggs"),
+    dp.Switch("pythonista", "Python or Ruby?"),
+    dp.Range("age", default=20, min=1, max=120, step=1),
+    dp.Choice("choice", default="hello", options=["hello", "world"]),
+    dp.MultiChoice("multichoice", default=["a"], options=["a", "b", "c", "d"]),
+    dp.Tags("tags", label="Add multiple entries", default=["a"]),
+    dp.Date("date", label="Which date?", default=datetime.date.today()),
+    dp.Time("time", label="Which time?"),
+    dp.DateTime("datetime", label="Which date and time?", default=datetime.datetime.now()),
+    dp.File("file", label="Upload a File")
+)
+```
 
+### Python functions
 
+A compatible Python function essentially needs to take a `params` argument, which is a dict containing all the controls and must return Datapane blocks. This can be any Python function, including lambdas.
+ 
+There are several features here to assist building an app:
 
-## Self-hosting Apps
+* The function can actually return any DP Block, or native type supported by DP, or a list of them rather than requiring returning a View
+* We support automatic param unpacking, so if the function has an arg called `name`, and the param dict also has a field called `name`, we will pop it out of the dict and pass it in via the specific arg instead
+* Functions can have an (optional) parameter called `state`, which if present, contains a mutable `dict` which is stored on a per-user (/session) basis across all functions
+* Functions can themselves return `Function` blocks, allowing for recursive nesting of dynamic interactivity based on previous behaviour
+
+## `dp.Function` Options
+
+The function block itself has several options that can be passed, in addition to the function and controls parameters already described. ]
+
+```python
+def __init__(
+    self,
+    function: t.Callable[..., View],
+    target: t.Union[BlockId, TargetMode],
+    controls: Controls,
+    name: BlockId = None,
+    label: t.Optional[str] = None,
+    swap: Swap = Swap.REPLACE,
+    trigger: Trigger = Trigger.SUBMIT,
+    # function params - wrap around @dp.function
+    cache: bool = False,
+    submit_label: str = "Go",
+    timer: int = 30,
+):
+```
+
+`target` - the name of a block where the View output generated by running the function will be placed
+`TargetMode` provides Target helpers like,
+* `Self` - replaces the current block
+* `Below` - places the results directly below the controls
+* `Side` - places the results by the side of the controls
+`swap` - the mechanism to replace the referenced block, one of,
+* `REPLACE` - replace the current block entirely (similar to outerHTML)
+* `INNER` - if the block is a Container Block (i.e. Select or Group), then replace the contents of it (similar to innerHTML)
+* `PREPEND` - if the block is a Container Block (i.e. Select or Group), then insert the output at the start of the container
+* `APPEND` - if the block is a Container Block (i.e. Select or Group), then append the output to the end of the container
+`trigger` - how the user submits the controls / calls the function, one of
+* `submit` - a button the user must click (`submit_label` can be used to modify the text of button)
+* `schedule` - submit the controls on a automatic timer schedule (the `timer` parameter is used to set the refresh period in seconds)
+`cache` - a hint provided by the developer that the output can be cached (this is a hint that may be disabled depending on certain heuristics, however already results in at least a 3x speedup on trivial functions)
+
+# Hosting 
 
 It's possible to to host Apps yourself!
 
