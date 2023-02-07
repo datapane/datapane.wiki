@@ -22,11 +22,11 @@ This release also includes large changes to the Datapane API. Although these fea
 
 ## API
 
-In previous releases of Datapane, you created a `Report` or `App`, whereas with Datapane 0.16, you create a `View`.
+In previous releases of Datapane, you created a `Report` or `App`, whereas, with Datapane 0.16, you create a `View`.
 
 A `View` is a list of Datapane blocks, and can be exported as a standalone report or served as a web app. You can think of a `View` like a regular webpage, which can either be saved as a standalone HTML file, served as a static site with no backend code (i.e. on GitHub pages), or served from a web server which includes backend logic through forms/API calls.
 
-This means that, its simplest form, a `View` just contains static assets, such as plots, text, and datasets, and does not require a backend server.
+This means that, in its simplest form, a `View` just contains static assets, such as plots, text, and datasets, and does not require a backend server.
 
 For instance, the following view contains a single text block and a BigNumber component.
 
@@ -55,7 +55,7 @@ With 0.16, Datapane introduces is the ability to add backend code to your views 
 When creating your app, you typically provide `dp.Function` with three parameters:
 
 - The input controls you would like in the form (e.g. a dropdown, a text input, a slider).
-- A Python function which is run when the user submits the form. This function takes the form's controls as parameters and must return a compatible object which can be inserted into the report. This is either a Datapane block (such as `dp.Group`), or an object which datapane knows how to display, such as a pandas DataFrame or a plot.
+- A Python function which is run when the user submits the form. This function takes the form's controls as parameters and must return a compatible object which can be inserted into the report. This is either a Datapane block (such as `dp.Group`), or an object which Datapane knows how to display, such as a pandas DataFrame or a plot.
 - The "target" where you would like to insert the results of your function. When your function returns a block, Datapane will place it in your view. This target tells Datapane where to place this object.
 
 ### Hello world
@@ -75,12 +75,12 @@ controls = dp.Controls(dp.TextBox("first_name"))
 
 v = dp.View(
     dp.Function(f, target="xyz", controls=controls),
-    dp.Text("Your name will appear here!", name="xyz")
+    dp.Text("Your name will appear here!", name="xyz"),
 )
 
 dp.serve(v)
 ```
-Because our view has a function it, we have to serve it using `dp.serve`, as opposed to exporting it as a report. When we run this, Datapane sets up a local server and returns us the URL. Note that in the following example, we are serving this directly from a Jupyter Notebook.
+Because our view has a Function it, we have to serve it using `dp.serve`, as opposed to exporting it as a report. When we run this, Datapane sets up a local server and returns us the URL. Note that in the following example, we are serving this directly from a Jupyter Notebook.
 
 <img width="846" alt="image" src="https://user-images.githubusercontent.com/3541695/216987069-5dd9d0b0-95b5-4bfc-a663-a85d36f33ee8.png">
 <img width="937" alt="image" src="https://user-images.githubusercontent.com/3541695/216991172-e8a31874-f714-484f-ab74-45ad672d13a4.png">
@@ -91,7 +91,7 @@ Because our view has a function it, we have to serve it using `dp.serve`, as opp
 ...
 
 
-## self-hosting Apps
+## Self-hosting Apps
 
 It's possible to to host Apps yourself!
 
@@ -121,6 +121,7 @@ flyctl deploy --remote-only -c fly.toml
 ```
 
 This should:
+
 - generate a `fly.toml` file
 - push and build your app on their servers
 - provide you with a URL to access your App
