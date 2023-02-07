@@ -18,7 +18,7 @@ This release is not yet on pypi, but we build a wheel against master which you c
 pip install --force-reinstall "https://datapane-cdn.com/python-client/dev/datapane--py3-none-any.whl"
 ```
 
-This release also includes large changes to the Datapane API. Although these features have been merged to master, this release is not yet compatible with Datapane Cloud. **This means that you will not be able to host static reports or apps on Datapane Cloud using this build. **
+This release also includes large changes to the Datapane API. Although these features have been merged to master, this release is not yet compatible with Datapane Cloud. **This means that you will not be able to host static reports or apps on Datapane Cloud using this build**.
 
 ## API
 
