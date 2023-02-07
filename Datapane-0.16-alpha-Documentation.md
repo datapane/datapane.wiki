@@ -18,7 +18,7 @@ This release is not yet on pypi, but we build a wheel against master which you c
 pip install --force-reinstall "https://datapane-cdn.com/python-client/dev/datapane--py3-none-any.whl"
 ```
 
-Want to try the new features but don't have time to get running locally? Check out our pre-configured GitHub Codespace:
+Want to try the new features but don't have time to get up and running locally? Check out our pre-configured GitHub Codespace:
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=codespace-shahinrostami-cuddly-acorn-pj9grq544pxhrjp7&repo=598140720&machine=standardLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json&location=EastUs
 )
