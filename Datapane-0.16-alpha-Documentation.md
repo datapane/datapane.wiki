@@ -39,6 +39,8 @@ v = dp.View(
 )
 ```
 
+<img width="401" alt="Screenshot 2023-02-07 at 09 25 48" src="https://user-images.githubusercontent.com/15690380/217204871-da4a5724-95e8-4632-aa34-ecf2349090e6.png">
+
 As it does not yet contain any backend logic, you can export it to a standalone HTML report, as you would in previous versions of Datapane.
 
 ```python
