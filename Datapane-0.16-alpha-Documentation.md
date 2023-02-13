@@ -231,20 +231,19 @@ To get started, you'll need:
 - [flyctl installed](https://fly.io/docs/hands-on/install-flyctl/)
 - one of:
   - a `requirements.txt` for `pip` dependencies
-  - an `environment.yml` for `conda` dependencies
+  - TODO: support Conda
 - your code in a python file
   - If you have a notebook, you can run `jupyter notebook --to python <my_notebook>.ipynb`
+- a Dockerfile
+  - you can generate this with `datapane app generate dockerfile`
 
 Once done, you can deploy your app with the following commands:
 
 ```bash
 flyctl launch --no-deploy
-# Update the config to use the full builder
-sed -i 's|paketobuildpacks/builder:base|paketobuildpacks/builder:full|' fly.toml
-# Update the Procfile to reference your python file
-echo 'web: python <my_python_file>.py' > Procfile
 # Deploy your app
-flyctl deploy --remote-only -c fly.toml
+flyctl deploy --remote-only -e 'PORT=8080'
+flyctl config save
 ```
 
 This should:
