@@ -270,3 +270,22 @@ Once done, you can setup a deployment from the [dashboard](https://dashboard.ren
 
 This will start building your App, then deploy it.
 Once complete, you'll be able to find the URL in the Dashboard.
+
+### webapp.io
+[webapp.io](https://webapp.io/) recently introduced Hosting support for backends.
+
+To get started, you'll need:
+- [A webapp.io account](https://webapp.io/)
+- Your source code in a git repository
+- a `requirements.txt` for `pip` dependencies
+- a `Dockerfile`
+  - you can generate this with `datapane app generate dockerfile`
+
+Once ready, head over to the [Dashboard](https://webapp.io/dashboard)
+If you're presented with the Dashboard, press `New Installation` in the sidebar to access the install wizard.
+
+Follow the wizard, making these changes:
+- Select `Docker` as your Framework
+- Update the `Layerfile`, changing:
+  - _(old)_ from: `RUN docker run -d -p 80:80 image`
+  - _(new)_ to: `RUN docker run -d -p 80:80 --env 'PORT=80' image`
