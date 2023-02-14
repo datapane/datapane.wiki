@@ -232,15 +232,13 @@ To get started, you'll need:
 - one of:
   - a `requirements.txt` for `pip` dependencies
   - TODO: support Conda
-- your code in a python file
-  - If you have a notebook, you can run `jupyter notebook --to python <my_notebook>.ipynb`
 - a Dockerfile
   - you can generate this with `datapane app generate dockerfile`
 
 Once done, you can deploy your app with the following commands:
 
 ```bash
-flyctl launch --no-deploy
+flyctl launch --remote-only --build-only
 # Deploy your app
 flyctl deploy --remote-only -e 'PORT=8080'
 flyctl config save
@@ -261,17 +259,13 @@ To get started, you'll need:
 - [A Render account](https://render.com/)
 - Your source code in a git repository
 - a `requirements.txt` for `pip` dependencies
+- a `Dockerfile`
+  - you can generate this with `datapane app generate dockerfile`
 
 Once done, you can setup a deployment from the [dashboard](https://dashboard.render.com/select-repo?type=web):
 - Create a new Web Service
 - Select your repository
 - Name your service
-- If you are deploying a notebook, update the `Build Command` to include:
-  - `pip install -r requirements.txt && jupyter nbconvert --to python <name>.ipynb`
-- set the `Start Command` to `python <name>.py`
-- in `Advanced` (at the end of the page):
-  - Add Environment Variable:
-    - `PYTHON_VERSION` set to `3.x.y`, ie `3.10.9`
 - click `Create` (at the end of the page)
 
 This will start building your App, then deploy it.
