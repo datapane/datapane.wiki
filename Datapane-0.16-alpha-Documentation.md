@@ -15,7 +15,8 @@ Datapane 0.16 provides the ability to build and serve full-stack data apps which
 This release is not yet on pypi, but we build a wheel against master which you can install as follows:
 
 ```bash
-pip install --force-reinstall "https://datapane-cdn.com/python-client/dev/datapane--py3-none-any.whl"
+pip install --force-reinstall --no-deps "https://datapane-cdn.com/python-client/dev/datapane--py3-none-any.whl"
+pip install -U "https://datapane-cdn.com/python-client/dev/datapane--py3-none-any.whl"
 ```
 
 Want to try the new features but don't have time to get up and running locally? Check out our pre-configured GitHub Codespace:
