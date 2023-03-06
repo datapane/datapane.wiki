@@ -2,6 +2,12 @@
 
 Come and say hi on [Discord](https://chat.datapane.com) or the [forums](https://forum.datapane.com), and follow the instructions below. This will eventually be merged into the documentation at https://docs.datapane.com.
 
+## 0.16 is released!
+
+The docs on this page relate to earlier builds of Datapane, and are no longer correct.
+
+Please go to the [official documentation](https://docs.datapane.com/) for current docs.
+
 ## Features & Changelog
 
 Datapane 0.16 provides the ability to build and serve full-stack data apps which include backend code.
